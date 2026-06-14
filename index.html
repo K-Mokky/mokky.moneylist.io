@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>MoneyList · 문장으로 쓰는 가계부</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell" aria-label="MoneyList 가계부 앱">
+      <section class="phone-frame">
+        <header class="hero-card">
+          <div class="status-row" aria-hidden="true">
+            <span>9:41</span>
+            <span class="status-icons">●●● 5G ▰</span>
+          </div>
+          <nav class="top-bar" aria-label="월 이동">
+            <button class="icon-button" id="prevMonth" aria-label="이전 달">‹</button>
+            <div>
+              <p class="eyebrow">MoneyList</p>
+              <h1 id="currentMonthLabel">이번 달 가계부</h1>
+            </div>
+            <button class="icon-button" id="nextMonth" aria-label="다음 달">›</button>
+          </nav>
+          <div class="summary-grid" aria-label="월 요약">
+            <article>
+              <span>이번 달 지출</span>
+              <strong id="monthlyExpense">0원</strong>
+            </article>
+            <article>
+              <span>등록 건수</span>
+              <strong id="monthlyCount">0건</strong>
+            </article>
+          </div>
+        </header>
+
+        <section class="input-panel" aria-labelledby="inputTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Add expense</p>
+              <h2 id="inputTitle">지출 등록</h2>
+            </div>
+            <button class="ghost-button" id="loadExample" type="button">예시 채우기</button>
+          </div>
+
+          <div class="segmented-control" role="tablist" aria-label="등록 방식 선택">
+            <button id="sentenceTab" class="segment active" type="button" role="tab" aria-selected="true" aria-controls="sentencePanel">문장 입력</button>
+            <button id="manualTab" class="segment" type="button" role="tab" aria-selected="false" aria-controls="manualPanel">직접 입력</button>
+          </div>
+
+          <form id="sentencePanel" class="entry-form" aria-labelledby="sentenceTab">
+            <label for="sentenceInput">말하듯이 적기</label>
+            <textarea id="sentenceInput" rows="4" placeholder="예: 6월 27일 15시 39분에 김밥천국에서 3000원짜리 김밥 1개, 4500원짜리 라면 1개를 먹었어."></textarea>
+            <p class="hint">날짜, 시간, 장소, 가격, 품목을 찾아 위플 가계부처럼 깔끔한 지출 내역으로 정리해요.</p>
+            <button class="primary-button" type="submit">문장 분석해서 등록</button>
+          </form>
+
+          <form id="manualPanel" class="entry-form hidden" aria-labelledby="manualTab">
+            <div class="field-grid">
+              <label>
+                날짜
+                <input id="manualDate" type="date" required />
+              </label>
+              <label>
+                시간 <span class="optional">선택</span>
+                <input id="manualTime" type="time" />
+              </label>
+            </div>
+            <label>
+              제목
+              <input id="manualTitle" type="text" placeholder="예: 점심 식사" required />
+            </label>
+            <label>
+              내용
+              <textarea id="manualContent" rows="3" placeholder="예: 김밥천국에서 김밥과 라면"></textarea>
+            </label>
+            <div class="field-grid">
+              <label>
+                가격
+                <input id="manualAmount" type="number" min="1" inputmode="numeric" placeholder="7500" required />
+              </label>
+              <label>
+                분류
+                <select id="manualCategory">
+                  <option>자동</option>
+                  <option>식비</option>
+                  <option>카페/간식</option>
+                  <option>교통</option>
+                  <option>쇼핑</option>
+                  <option>생활</option>
+                  <option>문화</option>
+                  <option>기타</option>
+                </select>
+              </label>
+            </div>
+            <button class="primary-button" type="submit">직접 입력으로 등록</button>
+          </form>
+
+          <aside class="parse-preview" id="parsePreview" aria-live="polite">
+            <span class="preview-dot"></span>
+            <p>등록하면 분석 결과가 여기에 표시돼요.</p>
+          </aside>
+        </section>
+
+        <section class="ledger-section" aria-labelledby="ledgerTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">History</p>
+              <h2 id="ledgerTitle">지출 내역</h2>
+            </div>
+            <button class="ghost-button danger" id="clearAll" type="button">전체 삭제</button>
+          </div>
+          <div class="category-strip" id="categorySummary" aria-label="분류별 요약"></div>
+          <ol class="ledger-list" id="ledgerList"></ol>
+          <div class="empty-state" id="emptyState">
+            <strong>아직 등록된 지출이 없어요.</strong>
+            <span>문장 입력이나 직접 입력으로 첫 내역을 추가해보세요.</span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="ledgerItemTemplate">
+      <li class="ledger-item">
+        <div class="date-pill">
+          <strong data-day></strong>
+          <span data-time></span>
+        </div>
+        <div class="item-body">
+          <div class="item-title-row">
+            <div>
+              <strong data-title></strong>
+              <span data-merchant></span>
+            </div>
+            <strong class="amount" data-amount></strong>
+          </div>
+          <p data-content></p>
+          <div class="item-meta">
+            <span class="category" data-category></span>
+            <span data-items></span>
+          </div>
+        </div>
+        <button class="delete-button" type="button" data-delete aria-label="내역 삭제">삭제</button>
+      </li>
+    </template>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
